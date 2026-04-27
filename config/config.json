@@ -1,0 +1,9 @@
+{
+  "source": "C:/Users/ABC/AppData/LocalLow",
+  "backup": "D:/Games/Save Files",
+  "repo": "D:/Games/Save Files",
+  "fallbackTime": "30days",
+  "idleTimeoutMinutes": 30,
+  "minCommitIntervalHours": 6,
+  "cronSchedule": "0 0 * * *"
+}
