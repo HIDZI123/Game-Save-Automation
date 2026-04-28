@@ -3,7 +3,7 @@ import { backupEngine, copyBackup } from "./backupEngine.js";
 import { simpleGit } from "simple-git";
 import { readState, updateState } from "./stateStore.js";
 
-export const decisionEngine = async () => {
+export const decisionEngine = async ({ minCommitIntervalMs } = {}) => {
   const state = await readState();
   // Check 3 things
   // 1 : IF idle -> already satisfied since reached here
@@ -14,7 +14,10 @@ export const decisionEngine = async () => {
 
   // 3 : IF interval time has exceeded
   const intervalTime = Date.now() - state.lastCommitTime;
-  const minCommitIntervalTime = config.minCommitIntervalHours * 1000 * 60 * 60;
+  const minCommitIntervalTime =
+    typeof minCommitIntervalMs === "number"
+      ? minCommitIntervalMs
+      : config.minCommitIntervalHours * 1000 * 60 * 60;
 
   const timeCondition = intervalTime > minCommitIntervalTime;
 

@@ -13,14 +13,19 @@ const configPath = path.resolve(__dirname, "../config/config.json");
 
 export const watcher = async () => {
   const config = await fs.readJson(configPath);
+  const ignoredDirs = new Set(["AMD", "NVIDIA", "Microsoft"]);
   return chokidar
     .watch(config.source, {
       ignoreInitial: true,
+      ignored: (watchedPath) => {
+        const parts = path.normalize(watchedPath).split(path.sep);
+        return parts.some((part) => ignoredDirs.has(part));
+      },
     })
-    .on("all", async (event, path) => {
+    .on("all", async (event, filePath) => {
       // Here call a TriggerFuunction
-      await triggerBackup(event, path);
-      console.log(event, path);
+      await triggerBackup(event, filePath);
+      console.log(event, filePath);
     });
 };
 

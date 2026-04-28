@@ -7,7 +7,10 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "backup:start": "node src/cli.js start",
+    "backup:stop": "node src/cli.js stop",
+    "backup:auto": "node src/index.js"
   },
   "dependencies": {
     "chokidar": "^5.0.0",

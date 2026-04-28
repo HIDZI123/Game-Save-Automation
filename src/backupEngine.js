@@ -9,6 +9,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const statePath = path.resolve(__dirname, "../state/state.json");
 const configPath = path.resolve(__dirname, "../config/config.json");
+const ignoredDirs = new Set(["AMD", "NVIDIA", "Microsoft"]);
+
+const isIgnoredPath = (rootDir, candidatePath) => {
+  const rel = path.relative(rootDir, candidatePath);
+  if (!rel || rel.startsWith("..")) {
+    return false;
+  }
+
+  const parts = path.normalize(rel).split(path.sep);
+  return parts.some((part) => ignoredDirs.has(part));
+};
 
 export const backupEngine = async () => {
   // Needs to return a Hash value
@@ -30,6 +41,10 @@ const hashFunction = async (rootDir, dir) => {
 
   for (const file of files) {
     const filePath = path.join(dir, file);
+    if (isIgnoredPath(rootDir, filePath)) {
+      continue;
+    }
+
     const fileStat = await fs.stat(filePath);
 
     // Check if Directory
@@ -50,5 +65,7 @@ const hashFunction = async (rootDir, dir) => {
 export const copyBackup = async () => {
   console.log("Creating Copy of file in the Savefile folder");
   const config = await fs.readJson(configPath);
-  await fs.copy(config.source, config.backup);
+  await fs.copy(config.source, config.backup, {
+    filter: (src) => !isIgnoredPath(config.source, src),
+  });
 };
