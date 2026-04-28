@@ -1,6 +1,10 @@
-import { watcher } from "./watcher.js";
+import { cronService, watcher } from "./watcher.js";
 
-//watcher();
+async function GameBackup() {
+  console.log("startig Backup Cron Service with watcher Layer");
+  await watcher();
+  await cronService();
+  console.log("Completed Backup till Now : ", new Date().toLocaleString());
+}
 
-const data = Date.now();
-console.log(typeof data);
+GameBackup().catch(console.error);

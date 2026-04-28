@@ -1,5 +1,5 @@
-import { stat } from "fs-extra";
-import state from "../state/state.json" with { type: "json" };
+import { decisionEngine } from "./decisionEngine.js";
+import { updateState } from "./stateStore.js";
 
 let sessionTimer = null;
 let sessionActive = false;
@@ -8,11 +8,9 @@ let sessionActive = false;
 //  this will clear the previous ongoing timeout and reset the countdown for the settimeout
 //  this will keep happening until the code completes the timeout and moves to next step
 
-export const triggerBackup = (event, path) => {
-  // update last activity time
-
+export const triggerBackup = async (event, path) => {
   const time = Date.now();
-  state.lastActivityTime = time;
+  await updateState({ lastActivityTime: time });
 
   // Clear timer
   if (sessionTimer) {
@@ -21,14 +19,16 @@ export const triggerBackup = (event, path) => {
 
   // Set New Timer
   sessionTimer = setTimeout(
-    () => {
-      sessionEnded();
+    async () => {
+      await sessionEnded();
     },
     1000 * 60 * 60 * 3,
-  ); // 3 hour
+  ); // 3 hour 1000 * 60 * 60 * 3
 };
 
-const sessionEnded = () => {
+const sessionEnded = async () => {
   //call desionEngine
-  desicionEngine();
+  console.log("Session Ended");
+
+  await decisionEngine();
 };
